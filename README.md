@@ -1,6 +1,6 @@
-GorillaChess
+# GorillaChess
 
-Physical multiplayer chess in Gorilla Tag VR.
+# Physical multiplayer chess in Gorilla Tag VR.
 
 GorillaChess brings a fully 3D chessboard into Gorilla Tag, allowing players to spawn boards, grab pieces, play against other players, and challenge a Stockfish-powered CPU opponent.
 
