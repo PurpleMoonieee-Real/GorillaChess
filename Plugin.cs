@@ -34,6 +34,6 @@ public sealed class Plugin : BaseUnityPlugin
         Root.AddComponent<PhotonBridge>();
         Stockfish = Root.AddComponent<StockfishInstaller>();
 
-        Logger.LogInfo("GorillaChess 0.9.1 (Mono) loaded. Join a Photon room to use multiplayer boards.");
+        Logger.LogInfo("GorillaChess 1.0.0 loaded. Join a room to use multiplayer boards.");
     }
 }
