@@ -68,7 +68,7 @@ All players who want to participate in GorillaChess multiplayer should have the 
 Clone the repository:
 
     git clone https://github.com/PurpleMoonieee-Real/GorillaChess.git
-    cd GorillaChess/GorillaChess
+    cd GorillaChess
 
 Build the project:
 
