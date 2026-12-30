@@ -67,6 +67,44 @@ All players who want to participate in GorillaChess multiplayer should have the 
 
 Clone the repository:
 
-```bash
-git clone https://github.com/PurpleMoonieee-Real/GorillaChess.git
-cd GorillaChess/GorillaChess
+    git clone https://github.com/PurpleMoonieee-Real/GorillaChess.git
+    cd GorillaChess/GorillaChess
+
+Build the project:
+
+    dotnet build -p:GameDir="PATH_TO_GORILLA_TAG"
+
+Replace `PATH_TO_GORILLA_TAG` with the path to your Gorilla Tag installation.
+
+Check the reference paths in `GorillaChess.csproj` if your installation uses a different assembly layout.
+
+## License
+
+GorillaChess is licensed under the **GNU General Public License v3.0**.
+
+You are free to study, modify, and redistribute the project under the terms of the license.
+
+See [LICENSE](LICENSE) for the complete license.
+
+### Third-Party Software
+
+GorillaChess uses Stockfish 19, which is distributed under GPL-3.0.
+
+- [Stockfish source code](https://github.com/official-stockfish/Stockfish/tree/sf_19)
+- [Stockfish releases](https://github.com/official-stockfish/Stockfish/releases)
+
+See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for additional information.
+
+## Development Status
+
+GorillaChess 1.0.0 is the intended first public release.
+
+The source has not yet been verified through a successful build or full in-game testing. Multiplayer synchronization, VR interactions, and CPU gameplay still need testing on the target Gorilla Tag installation.
+
+## Credits
+
+Created by **PurpleMoonieee**.
+
+Made for the Gorilla Tag community.
+
+**Play chess. In the trees.**
