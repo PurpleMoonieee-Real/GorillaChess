@@ -75,7 +75,7 @@ Build the project:
     dotnet build -p:GameDir="PATH_TO_GORILLA_TAG"
 
 
-or run `build_mono.bat`
+or run `build-mono.bat`
 
 Replace `PATH_TO_GORILLA_TAG` with the path to your Gorilla Tag installation.
 
