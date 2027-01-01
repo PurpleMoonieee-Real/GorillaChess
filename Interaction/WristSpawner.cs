@@ -40,10 +40,6 @@ internal sealed class WristSpawner : MonoBehaviour
 
     private float _lastPose;
 
-    private bool _lastLeftTrigger;
-
-    private bool _lastRightTrigger;
-
     private float _lastInputDiagnostic;
 
     private readonly HashSet<string> _touchingBoardButtons = new HashSet<string>();
@@ -98,7 +94,7 @@ internal sealed class WristSpawner : MonoBehaviour
 
         Transform hand = rig.leftHandTransform;
 
-        Vector3 buttonPosition = hand.TransformPoint(new Vector3(0f, 0.045f, 0.015f));
+        Vector3 buttonPosition = hand.TransformPoint(new Vector3(0f, 0.065f, 0f));
 
         Quaternion buttonRotation = hand.rotation;
 
@@ -342,10 +338,6 @@ internal sealed class WristSpawner : MonoBehaviour
 
         bool lGrip = XRHands.Grip(XRNode.LeftHand), rGrip = XRHands.Grip(XRNode.RightHand);
 
-        bool lTrigger = XRHands.Trigger(XRNode.LeftHand), rTrigger = XRHands.Trigger(XRNode.RightHand);
-
-        _lastLeftTrigger = lTrigger; _lastRightTrigger = rTrigger;
-
 
 
         if (_grabbed == null)
@@ -392,47 +384,23 @@ internal sealed class WristSpawner : MonoBehaviour
 
                 bool bulletPreset = TouchButton(board, "CLOCK_BULLET", board.BulletClockButton, leftTip) |
 
-                    TouchButton(board, "CLOCK_BULLET", board.BulletClockButton, rightTip) |
-
-                    TriggerButton(board, "CLOCK_BULLET_L", board.BulletClockButton, XRNode.LeftHand, lTrigger) |
-
-                    TriggerButton(board, "CLOCK_BULLET_R", board.BulletClockButton, XRNode.RightHand, rTrigger);
+                    TouchButton(board, "CLOCK_BULLET", board.BulletClockButton, rightTip);
 
                 bool fiveMinutePreset = TouchButton(board, "CLOCK_5M", board.FiveMinuteClockButton, leftTip) |
 
-                    TouchButton(board, "CLOCK_5M", board.FiveMinuteClockButton, rightTip) |
-
-                    TriggerButton(board, "CLOCK_5M_L", board.FiveMinuteClockButton, XRNode.LeftHand, lTrigger) |
-
-                    TriggerButton(board, "CLOCK_5M_R", board.FiveMinuteClockButton, XRNode.RightHand, rTrigger);
+                    TouchButton(board, "CLOCK_5M", board.FiveMinuteClockButton, rightTip);
 
                 bool tenMinutePreset = TouchButton(board, "CLOCK_10M", board.TenMinuteClockButton, leftTip) |
 
-                    TouchButton(board, "CLOCK_10M", board.TenMinuteClockButton, rightTip) |
-
-                    TriggerButton(board, "CLOCK_10M_L", board.TenMinuteClockButton, XRNode.LeftHand, lTrigger) |
-
-                    TriggerButton(board, "CLOCK_10M_R", board.TenMinuteClockButton, XRNode.RightHand, rTrigger);
+                    TouchButton(board, "CLOCK_10M", board.TenMinuteClockButton, rightTip);
 
                 bool twentyMinutePreset = TouchButton(board, "CLOCK_20M", board.TwentyMinuteClockButton, leftTip) |
 
-                    TouchButton(board, "CLOCK_20M", board.TwentyMinuteClockButton, rightTip) |
-
-                    TriggerButton(board, "CLOCK_20M_L", board.TwentyMinuteClockButton, XRNode.LeftHand, lTrigger) |
-
-                    TriggerButton(board, "CLOCK_20M_R", board.TwentyMinuteClockButton, XRNode.RightHand, rTrigger);
+                    TouchButton(board, "CLOCK_20M", board.TwentyMinuteClockButton, rightTip);
 
                 bool lockTouch = TouchButton(board, "LOCK", board.LockButton, leftTip) | TouchButton(board, "LOCK", board.LockButton, rightTip);
 
-                bool leftNearCpu = TriggerButton(board, "CPU_L", board.CpuButton, XRNode.LeftHand, lTrigger);
-
-                bool rightNearCpu = TriggerButton(board, "CPU_R", board.CpuButton, XRNode.RightHand, rTrigger);
-
-                bool leftNearReset = TriggerButton(board, "RESET_L", board.ResetButton, XRNode.LeftHand, lTrigger);
-
-                bool rightNearReset = TriggerButton(board, "RESET_R", board.ResetButton, XRNode.RightHand, rTrigger);
-
-                if (cpuTouch || leftNearCpu || rightNearCpu) { board.ToggleCpu(); break; }
+                if (cpuTouch) { board.ToggleCpu(); break; }
 
                 if (bulletPreset || fiveMinutePreset || tenMinutePreset || twentyMinutePreset)
 
@@ -446,39 +414,21 @@ internal sealed class WristSpawner : MonoBehaviour
 
                 }
 
-                if (resetTouch || leftNearReset || rightNearReset)
+                if (resetTouch)
 
                 { if (isOwner) board.ResetBoard(); break; }
 
-                bool whitePadLeft = TriggerButton(board, "WHITE_CLOCK_L", board.WhiteClockButton, XRNode.LeftHand, lTrigger);
-
-                bool whitePadRight = TriggerButton(board, "WHITE_CLOCK_R", board.WhiteClockButton, XRNode.RightHand, rTrigger);
-
-                if (whiteClockTouch || whitePadLeft || whitePadRight)
+                if (whiteClockTouch)
 
                 { board.PressClockSide(PhotonBridge.LocalActor, 1); break; }
 
-                bool blackPadLeft = TriggerButton(board, "BLACK_CLOCK_L", board.BlackClockButton, XRNode.LeftHand, lTrigger);
-
-                bool blackPadRight = TriggerButton(board, "BLACK_CLOCK_R", board.BlackClockButton, XRNode.RightHand, rTrigger);
-
-                if (blackClockTouch || blackPadLeft || blackPadRight)
+                if (blackClockTouch)
 
                 { board.PressClockSide(PhotonBridge.LocalActor, -1); break; }
 
-                bool leftNearTimer = TriggerButton(board, "TIMER_L", board.TimerButton, XRNode.LeftHand, lTrigger);
+                if (timerTouch) { board.PressClock(PhotonBridge.LocalActor); break; }
 
-                bool rightNearTimer = TriggerButton(board, "TIMER_R", board.TimerButton, XRNode.RightHand, rTrigger);
-
-                if (timerTouch || leftNearTimer || rightNearTimer) { board.PressClock(PhotonBridge.LocalActor); break; }
-
-                bool leftNearLock = TriggerButton(board, "LOCK_L", board.LockButton, XRNode.LeftHand, lTrigger);
-
-                bool rightNearLock = TriggerButton(board, "LOCK_R", board.LockButton, XRNode.RightHand, rTrigger);
-
-                if (lockTouch ||
-
-                    leftNearLock || rightNearLock)
+                if (lockTouch)
 
                 { if (isOwner) { board.SetLocked(!board.Locked); Plugin.Boards.SendLock(board); } break; }
 
@@ -544,7 +494,13 @@ internal sealed class WristSpawner : MonoBehaviour
 
         string key = board.BoardId + ":" + buttonName + ":" + fingertip.GetInstanceID();
 
-        bool touching = Vector3.Distance(fingertip.position, button.position) <= 0.085f;
+        Collider? collider = button.GetComponent<Collider>();
+
+        bool touching = collider != null
+
+            ? Vector3.Distance(fingertip.position, collider.ClosestPoint(fingertip.position)) <= 0.012f
+
+            : Vector3.Distance(fingertip.position, button.position) <= 0.025f;
 
         bool entered = touching && !_touchingBoardButtons.Contains(key);
 
@@ -557,26 +513,6 @@ internal sealed class WristSpawner : MonoBehaviour
     }
 
 
-
-    private bool TriggerButton(ChessBoardView board, string buttonName, Transform button, XRNode hand, bool pressed)
-
-    {
-
-        string key = board.BoardId + ":" + buttonName;
-
-        bool near = pressed && XRHands.TryPose(hand, out var position, out _) &&
-
-            Vector3.Distance(position, button.position) <= 0.13f;
-
-        bool entered = near && !_touchingBoardButtons.Contains(key);
-
-        if (near) _touchingBoardButtons.Add(key);
-
-        else _touchingBoardButtons.Remove(key);
-
-        return entered;
-
-    }
 
 
 
@@ -592,11 +528,15 @@ internal sealed class WristSpawner : MonoBehaviour
 
             if (board.PromotionPanel == null) continue;
 
-            bool lClick = XRHands.Trigger(XRNode.LeftHand), rClick = XRHands.Trigger(XRNode.RightHand);
+            VRRig? rig = VRRig.LocalRig;
 
-            if (lClick && XRHands.TryPose(XRNode.LeftHand, out var lpos, out _) && board.ChoosePromotion(lpos, out _)) return;
+            Transform? leftTip = rig != null && rig.leftIndex != null ? rig.leftIndex.fingerBone3 : null;
 
-            if (rClick && XRHands.TryPose(XRNode.RightHand, out var rpos, out _) && board.ChoosePromotion(rpos, out _)) return;
+            Transform? rightTip = rig != null && rig.rightIndex != null ? rig.rightIndex.fingerBone3 : null;
+
+            if (leftTip != null && board.ChoosePromotion(leftTip.position, out _)) return;
+
+            if (rightTip != null && board.ChoosePromotion(rightTip.position, out _)) return;
 
         }
 

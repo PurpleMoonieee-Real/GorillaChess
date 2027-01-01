@@ -138,6 +138,8 @@ internal sealed class ChessBoardView : MonoBehaviour
 
         button.transform.localScale = new Vector3(0.105f, 0.025f, 0.105f);
 
+        FitButtonCollider(button);
+
         button.GetComponent<Renderer>().material = _buttonBrown;
 
         LockButton = button.transform;
@@ -155,6 +157,8 @@ internal sealed class ChessBoardView : MonoBehaviour
         timer.transform.localPosition = new Vector3(0.21f, 0.025f, -0.50f);
 
         timer.transform.localScale = new Vector3(0.09f, 0.025f, 0.09f);
+
+        FitButtonCollider(timer);
 
         timer.GetComponent<Renderer>().material = _buttonBrown;
 
@@ -174,6 +178,8 @@ internal sealed class ChessBoardView : MonoBehaviour
 
         cpu.transform.localScale = new Vector3(0.105f, 0.025f, 0.105f);
 
+        FitButtonCollider(cpu);
+
         cpu.GetComponent<Renderer>().material = _buttonBrown;
 
         CpuButton = cpu.transform;
@@ -189,6 +195,8 @@ internal sealed class ChessBoardView : MonoBehaviour
         reset.transform.localPosition = new Vector3(0.33f, 0.025f, -0.50f);
 
         reset.transform.localScale = new Vector3(0.105f, 0.025f, 0.105f);
+
+        FitButtonCollider(reset);
 
         reset.GetComponent<Renderer>().material = _buttonBrown;
 
@@ -1670,11 +1678,9 @@ internal sealed class ChessBoardView : MonoBehaviour
 
         paddle.transform.localScale = new Vector3(0.090f, 0.025f, 0.100f);
 
+        FitButtonCollider(paddle);
+
         paddle.GetComponent<Renderer>().material = _buttonBrown;
-
-        Collider? collider = paddle.GetComponent<Collider>();
-
-        if (collider != null) Destroy(collider);
 
         CreateButtonIcon(paddle.transform, label, name + "Label");
 
@@ -1698,15 +1704,29 @@ internal sealed class ChessBoardView : MonoBehaviour
 
         button.transform.localScale = new Vector3(0.055f, 0.018f, 0.060f);
 
+        FitButtonCollider(button);
+
         button.GetComponent<Renderer>().material = _buttonBrown;
-
-        Collider? collider = button.GetComponent<Collider>();
-
-        if (collider != null) Destroy(collider);
 
         CreateButtonIcon(button.transform, label, name + "Label");
 
         return button.transform;
+
+    }
+
+
+
+    private static void FitButtonCollider(GameObject button)
+
+    {
+
+        BoxCollider? collider = button.GetComponent<BoxCollider>();
+
+        if (collider == null) collider = button.AddComponent<BoxCollider>();
+
+        collider.center = Vector3.zero;
+
+        collider.size = Vector3.one;
 
     }
 

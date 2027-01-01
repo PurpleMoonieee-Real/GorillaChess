@@ -46,6 +46,12 @@ internal sealed class PromotionPanelView : MonoBehaviour
 
             go.transform.localScale=new Vector3(0.07f,0.055f,0.07f);
 
+            BoxCollider collider=go.GetComponent<BoxCollider>();
+
+            collider.center=Vector3.zero;
+
+            collider.size=Vector3.one;
+
             var mat=new Material(FindCompatibleShader());
 
             mat.color=new Color(0.34f,0.21f,0.12f);
@@ -96,9 +102,17 @@ internal sealed class PromotionPanelView : MonoBehaviour
 
         for(int i=0;i<_buttons.Length;i++)
 
-            if(Vector3.Distance(handPosition,_buttons[i].position)<0.09f)
+        {
+
+            Collider? collider = _buttons[i].GetComponent<Collider>();
+
+            Vector3 closest = collider != null ? collider.ClosestPoint(handPosition) : _buttons[i].position;
+
+            if(Vector3.Distance(handPosition, closest) <= 0.012f)
 
             { pieceCode=Codes[i]; return true; }
+
+        }
 
         pieceCode=0; return false;
 
