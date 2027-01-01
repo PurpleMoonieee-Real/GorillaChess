@@ -103,7 +103,6 @@ See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for additional information.
 
 GorillaChess 1.0.0 is the intended first public release.
 
-The source has not yet been verified through a successful build or full in-game testing. Multiplayer synchronization, VR interactions, and CPU gameplay still need testing on the target Gorilla Tag installation.
 
 ## Credits
 
