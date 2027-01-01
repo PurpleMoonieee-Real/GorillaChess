@@ -210,6 +210,48 @@ public sealed class ChessMatch
 
     }
 
+
+
+    public void SetClockState(bool enabled, int activeColor, float whiteSeconds, float blackSeconds,
+
+        float initialSeconds)
+
+    {
+
+        if (Math.Abs(Clock.InitialSeconds - initialSeconds) > 0.01f)
+
+            Clock = new ChessClock(initialSeconds);
+
+        Clock.SetState(enabled, activeColor, whiteSeconds, blackSeconds);
+
+        Changed?.Invoke();
+
+    }
+
+
+
+    public void SetClockDuration(float initialSeconds)
+
+    {
+
+        bool enabled = Clock.Enabled;
+
+        Clock = new ChessClock(initialSeconds);
+
+        if (enabled)
+
+        {
+
+            Clock.ToggleEnabled();
+
+            Clock.Start(Position.SideToMove);
+
+        }
+
+        Changed?.Invoke();
+
+    }
+
     public void Reset()
 
     {

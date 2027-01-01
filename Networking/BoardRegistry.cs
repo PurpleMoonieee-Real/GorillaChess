@@ -221,6 +221,22 @@ internal sealed class BoardRegistry : MonoBehaviour
 
 
 
+    internal void ReceiveClock(int boardId, int senderActor, bool enabled, int activeColor,
+
+        float whiteSeconds, float blackSeconds, float initialSeconds)
+
+    {
+
+        if (_boards.TryGetValue(boardId, out var board) && board.OwnerActor == senderActor &&
+
+            senderActor != PhotonBridge.LocalActor)
+
+            board.Match.SetClockState(enabled, activeColor, whiteSeconds, blackSeconds, initialSeconds);
+
+    }
+
+
+
     internal void HandleClockPress(int boardId, int senderActor)
 
     {

@@ -26,6 +26,7 @@ GorillaChess brings a fully 3D chessboard into Gorilla Tag, allowing players to 
 | Move a piece | Lift and move your controller; legal destinations are marked on the board |
 | Place a piece | Release grip or trigger; illegal moves snap back |
 | Toggle chess clock | Interact with the clock button |
+| Set clock time | Choose 1 minute bullet, 5, 10, or 20 minutes on the clock |
 | Toggle CPU opponent | Interact with the CPU button |
 
 ## Stockfish

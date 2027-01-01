@@ -46,6 +46,14 @@ internal sealed class ChessBoardView : MonoBehaviour
 
     internal Transform BlackClockButton = null!;
 
+    internal Transform BulletClockButton = null!;
+
+    internal Transform FiveMinuteClockButton = null!;
+
+    internal Transform TenMinuteClockButton = null!;
+
+    internal Transform TwentyMinuteClockButton = null!;
+
     internal ChessMatch Match = new();
 
     internal PromotionPanelView? PromotionPanel;
@@ -846,6 +854,22 @@ internal sealed class ChessBoardView : MonoBehaviour
 
 
 
+    internal void SetClockPreset(float seconds)
+
+    {
+
+        if (OwnerActor != PhotonBridge.LocalActor) return;
+
+        Match.SetClockDuration(seconds);
+
+        SendClockState();
+
+        Plugin.Log.LogInfo("Board " + BoardId + " clock preset set to " + (seconds / 60f) + " minutes.");
+
+    }
+
+
+
     internal void PressClock(int actor)
 
     {
@@ -948,7 +972,7 @@ internal sealed class ChessBoardView : MonoBehaviour
 
     private void SendClockState() => PhotonBridge.SendClock(BoardId, OwnerActor, Match.Clock.Enabled,
 
-        Match.Clock.ActiveColor, Match.Clock.WhiteSeconds, Match.Clock.BlackSeconds);
+        Match.Clock.ActiveColor, Match.Clock.WhiteSeconds, Match.Clock.BlackSeconds, Match.Clock.InitialSeconds);
 
 
 
@@ -1590,6 +1614,14 @@ internal sealed class ChessBoardView : MonoBehaviour
 
             center + new Vector3(0f, 0.062f, 0.085f));
 
+        BulletClockButton = CreateClockPresetButton("GorillaChess_ClockBullet", "1m", center + new Vector3(0.112f, 0.061f, -0.12f));
+
+        FiveMinuteClockButton = CreateClockPresetButton("GorillaChess_ClockFive", "5m", center + new Vector3(0.112f, 0.061f, -0.04f));
+
+        TenMinuteClockButton = CreateClockPresetButton("GorillaChess_ClockTen", "10m", center + new Vector3(0.112f, 0.061f, 0.04f));
+
+        TwentyMinuteClockButton = CreateClockPresetButton("GorillaChess_ClockTwenty", "20m", center + new Vector3(0.112f, 0.061f, 0.12f));
+
     }
 
 
@@ -1647,6 +1679,34 @@ internal sealed class ChessBoardView : MonoBehaviour
         CreateButtonIcon(paddle.transform, label, name + "Label");
 
         return paddle.transform;
+
+    }
+
+
+
+    private Transform CreateClockPresetButton(string name, string label, Vector3 position)
+
+    {
+
+        GameObject button = GameObject.CreatePrimitive(PrimitiveType.Cube);
+
+        button.name = name;
+
+        button.transform.SetParent(transform, false);
+
+        button.transform.localPosition = position;
+
+        button.transform.localScale = new Vector3(0.055f, 0.018f, 0.060f);
+
+        button.GetComponent<Renderer>().material = _buttonBrown;
+
+        Collider? collider = button.GetComponent<Collider>();
+
+        if (collider != null) Destroy(collider);
+
+        CreateButtonIcon(button.transform, label, name + "Label");
+
+        return button.transform;
 
     }
 

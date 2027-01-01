@@ -174,13 +174,21 @@ internal sealed class PhotonBridge : MonoBehaviour, IOnEventCallback
 
         float whiteSeconds, float blackSeconds)
 
+        => SendClock(boardId, ownerActor, enabled, activeColor, whiteSeconds, blackSeconds, 300f);
+
+
+
+    internal static void SendClock(int boardId, int ownerActor, bool enabled, int activeColor,
+
+        float whiteSeconds, float blackSeconds, float initialSeconds)
+
     {
 
         if (!InRoom) return;
 
         PhotonNetwork.RaiseEvent(ClockEvent,
 
-            new object[] { boardId, ownerActor, enabled, activeColor, whiteSeconds, blackSeconds },
+            new object[] { boardId, ownerActor, enabled, activeColor, whiteSeconds, blackSeconds, initialSeconds },
 
             new RaiseEventOptions { Receivers = ReceiverGroup.Others }, SendOptions.SendReliable);
 
@@ -399,6 +407,18 @@ internal sealed class PhotonBridge : MonoBehaviour, IOnEventCallback
                     data[3] is int activeColor && data[4] is float whiteSeconds && data[5] is float blackSeconds:
 
                     Plugin.Boards.ReceiveClock((int)data[0], sender, clockEnabled, activeColor, whiteSeconds, blackSeconds);
+
+                    break;
+
+                case ClockEvent when data.Length == 7 && data[2] is bool presetClockEnabled &&
+
+                    data[3] is int presetActiveColor && data[4] is float presetWhiteSeconds &&
+
+                    data[5] is float presetBlackSeconds && data[6] is float initialSeconds:
+
+                    Plugin.Boards.ReceiveClock((int)data[0], sender, presetClockEnabled, presetActiveColor,
+
+                        presetWhiteSeconds, presetBlackSeconds, initialSeconds);
 
                     break;
 

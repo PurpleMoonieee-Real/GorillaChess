@@ -390,6 +390,38 @@ internal sealed class WristSpawner : MonoBehaviour
 
                     TouchButton(board, "BLACK_CLOCK", board.BlackClockButton, rightTip);
 
+                bool bulletPreset = TouchButton(board, "CLOCK_BULLET", board.BulletClockButton, leftTip) |
+
+                    TouchButton(board, "CLOCK_BULLET", board.BulletClockButton, rightTip) |
+
+                    TriggerButton(board, "CLOCK_BULLET_L", board.BulletClockButton, XRNode.LeftHand, lTrigger) |
+
+                    TriggerButton(board, "CLOCK_BULLET_R", board.BulletClockButton, XRNode.RightHand, rTrigger);
+
+                bool fiveMinutePreset = TouchButton(board, "CLOCK_5M", board.FiveMinuteClockButton, leftTip) |
+
+                    TouchButton(board, "CLOCK_5M", board.FiveMinuteClockButton, rightTip) |
+
+                    TriggerButton(board, "CLOCK_5M_L", board.FiveMinuteClockButton, XRNode.LeftHand, lTrigger) |
+
+                    TriggerButton(board, "CLOCK_5M_R", board.FiveMinuteClockButton, XRNode.RightHand, rTrigger);
+
+                bool tenMinutePreset = TouchButton(board, "CLOCK_10M", board.TenMinuteClockButton, leftTip) |
+
+                    TouchButton(board, "CLOCK_10M", board.TenMinuteClockButton, rightTip) |
+
+                    TriggerButton(board, "CLOCK_10M_L", board.TenMinuteClockButton, XRNode.LeftHand, lTrigger) |
+
+                    TriggerButton(board, "CLOCK_10M_R", board.TenMinuteClockButton, XRNode.RightHand, rTrigger);
+
+                bool twentyMinutePreset = TouchButton(board, "CLOCK_20M", board.TwentyMinuteClockButton, leftTip) |
+
+                    TouchButton(board, "CLOCK_20M", board.TwentyMinuteClockButton, rightTip) |
+
+                    TriggerButton(board, "CLOCK_20M_L", board.TwentyMinuteClockButton, XRNode.LeftHand, lTrigger) |
+
+                    TriggerButton(board, "CLOCK_20M_R", board.TwentyMinuteClockButton, XRNode.RightHand, rTrigger);
+
                 bool lockTouch = TouchButton(board, "LOCK", board.LockButton, leftTip) | TouchButton(board, "LOCK", board.LockButton, rightTip);
 
                 bool leftNearCpu = TriggerButton(board, "CPU_L", board.CpuButton, XRNode.LeftHand, lTrigger);
@@ -401,6 +433,18 @@ internal sealed class WristSpawner : MonoBehaviour
                 bool rightNearReset = TriggerButton(board, "RESET_R", board.ResetButton, XRNode.RightHand, rTrigger);
 
                 if (cpuTouch || leftNearCpu || rightNearCpu) { board.ToggleCpu(); break; }
+
+                if (bulletPreset || fiveMinutePreset || tenMinutePreset || twentyMinutePreset)
+
+                {
+
+                    if (isOwner)
+
+                        board.SetClockPreset(bulletPreset ? 60f : fiveMinutePreset ? 300f : tenMinutePreset ? 600f : 1200f);
+
+                    break;
+
+                }
 
                 if (resetTouch || leftNearReset || rightNearReset)
 
