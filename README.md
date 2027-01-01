@@ -22,9 +22,9 @@ GorillaChess brings a fully 3D chessboard into Gorilla Tag, allowing players to 
 | Spawn board | Hold the wrist button for 3 seconds |
 | Move board | Grab the board |
 | Lock or unlock board | Interact with the lock button |
-| Grab a chess piece | Hold either controller grip near a piece |
-| Move a piece | Move your controller while holding grip |
-| Place a piece | Release grip |
+| Grab a chess piece | Hold either controller grip or trigger near a piece while the board is locked |
+| Move a piece | Lift and move your controller; legal destinations are marked on the board |
+| Place a piece | Release grip or trigger; illegal moves snap back |
 | Toggle chess clock | Interact with the clock button |
 | Toggle CPU opponent | Interact with the CPU button |
 
