@@ -28,9 +28,35 @@ internal sealed class PromotionPanelView : MonoBehaviour
 
         transform.SetParent(board.transform, true);
 
-        transform.position = pawn.transform.position + board.transform.up * 0.20f;
+        Vector3 panelPosition = pawn.transform.position + board.transform.up * 0.38f;
 
-        transform.rotation = board.transform.rotation;
+        Camera? camera = Camera.main;
+
+        Vector3 toPlayer = camera != null
+
+            ? (camera.transform.position - panelPosition).normalized
+
+            : board.transform.up;
+
+        if (toPlayer.sqrMagnitude < 0.001f) toPlayer = board.transform.up;
+
+        Vector3 panelUp = camera != null
+
+            ? Vector3.ProjectOnPlane(camera.transform.up, toPlayer)
+
+            : Vector3.ProjectOnPlane(board.transform.forward, toPlayer);
+
+        if (panelUp.sqrMagnitude < 0.001f)
+
+            panelUp = Vector3.ProjectOnPlane(board.transform.forward, toPlayer);
+
+        if (panelUp.sqrMagnitude < 0.001f)
+
+            panelUp = Vector3.ProjectOnPlane(board.transform.right, toPlayer);
+
+        transform.SetPositionAndRotation(panelPosition,
+
+            Quaternion.LookRotation(-toPlayer, panelUp.normalized));
 
         for (int i=0;i<4;i++)
 
@@ -60,9 +86,9 @@ internal sealed class PromotionPanelView : MonoBehaviour
 
             label.transform.SetParent(transform,false);
 
-            label.transform.localPosition=new Vector3((i-1.5f)*0.115f,0.056f,0);
+            label.transform.localPosition=new Vector3((i-1.5f)*0.115f,0,-0.036f);
 
-            label.transform.localRotation=Quaternion.FromToRotation(Vector3.back, Vector3.up);
+            label.transform.localRotation=Quaternion.identity;
 
             label.transform.localScale=Vector3.one;
 
