@@ -101,8 +101,7 @@ See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for additional information.
 
 ## Development Status
 
-GorillaChess 1.0.0 is the intended first public release.
-
+Gorilla Chess v1.0.0 has been released and all features advertised are fully functional.
 
 ## Credits
 
