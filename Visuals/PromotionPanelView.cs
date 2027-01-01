@@ -58,6 +58,40 @@ internal sealed class PromotionPanelView : MonoBehaviour
 
             Quaternion.LookRotation(-toPlayer, panelUp.normalized));
 
+        GameObject backing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+
+        backing.name = "Promotion_ButtonBacking";
+
+        backing.transform.SetParent(transform, false);
+
+        backing.transform.localPosition = new Vector3(0f, 0f, 0.018f);
+
+        backing.transform.localScale = new Vector3(0.82f, 0.14f, 0.025f);
+
+        Collider? backingCollider = backing.GetComponent<Collider>();
+
+        if (backingCollider != null) Destroy(backingCollider);
+
+        var backingMaterial = new Material(FindCompatibleShader());
+
+        backingMaterial.color = new Color(0.12f, 0.075f, 0.045f);
+
+        backing.GetComponent<Renderer>().material = backingMaterial;
+
+        Color[] buttonColors =
+
+        {
+
+            new Color(0.92f, 0.77f, 0.38f),
+
+            new Color(0.78f, 0.82f, 0.86f),
+
+            new Color(0.38f, 0.67f, 0.58f),
+
+            new Color(0.40f, 0.62f, 0.84f)
+
+        };
+
         for (int i=0;i<4;i++)
 
         {
@@ -68,9 +102,11 @@ internal sealed class PromotionPanelView : MonoBehaviour
 
             go.transform.SetParent(transform,false);
 
-            go.transform.localPosition=new Vector3((i-1.5f)*0.115f,0,0);
+            float x = (i-1.5f)*0.18f;
 
-            go.transform.localScale=new Vector3(0.07f,0.055f,0.07f);
+            go.transform.localPosition=new Vector3(x,0,-0.008f);
+
+            go.transform.localScale=new Vector3(0.14f,0.09f,0.04f);
 
             Collider? collider=go.GetComponent<Collider>();
 
@@ -78,7 +114,7 @@ internal sealed class PromotionPanelView : MonoBehaviour
 
             var mat=new Material(FindCompatibleShader());
 
-            mat.color=new Color(0.34f,0.21f,0.12f);
+            mat.color=buttonColors[i];
 
             go.GetComponent<Renderer>().material=mat;
 
@@ -86,15 +122,17 @@ internal sealed class PromotionPanelView : MonoBehaviour
 
             label.transform.SetParent(transform,false);
 
-            label.transform.localPosition=new Vector3((i-1.5f)*0.115f,0,-0.036f);
+            label.transform.localPosition=new Vector3(x,0,-0.029f);
 
             label.transform.localRotation=Quaternion.identity;
 
             label.transform.localScale=Vector3.one;
 
-            label.characterSize=0.032f; label.fontSize=48; label.anchor=TextAnchor.MiddleCenter;
+            label.characterSize=0.018f; label.fontSize=56; label.anchor=TextAnchor.MiddleCenter;
 
-            label.text=Names[i]; label.color=Color.white;
+            label.text=i == 0 ? "QUEEN" : i == 1 ? "ROOK" : i == 2 ? "BISHOP" : "KNIGHT";
+
+            label.color=new Color(0.10f,0.07f,0.04f);
 
             _buttons[i]=go.transform;
 
