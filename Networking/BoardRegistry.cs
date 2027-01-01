@@ -141,6 +141,20 @@ internal sealed class BoardRegistry : MonoBehaviour
 
     }
 
+
+
+    internal void ReceiveReset(int id, int senderActor)
+
+    {
+
+        if (_boards.TryGetValue(id, out var board) && board.OwnerActor == senderActor &&
+
+            senderActor != PhotonBridge.LocalActor)
+
+            board.ResetBoardRemote();
+
+    }
+
     internal void SendPose(ChessBoardView b) => PhotonBridge.SendPose(b.BoardId, b.OwnerActor, b.transform.position, b.transform.rotation);
 
     internal void SendLock(ChessBoardView b) => PhotonBridge.SendLock(b.BoardId, b.OwnerActor, b.Locked);

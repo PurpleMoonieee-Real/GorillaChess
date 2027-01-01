@@ -42,6 +42,8 @@ internal sealed class PhotonBridge : MonoBehaviour, IOnEventCallback
 
     internal const byte ClockPressEvent = 191;
 
+    internal const byte ResetBoardEvent = 192;
+
 
 
 
@@ -242,6 +244,20 @@ internal sealed class PhotonBridge : MonoBehaviour, IOnEventCallback
 
 
 
+    internal static void SendReset(int boardId, int ownerActor)
+
+    {
+
+        if (!InRoom) return;
+
+        PhotonNetwork.RaiseEvent(ResetBoardEvent, new object[] { boardId, ownerActor },
+
+            new RaiseEventOptions { Receivers = ReceiverGroup.Others }, SendOptions.SendReliable);
+
+    }
+
+
+
     public void OnEvent(EventData photonEvent)
 
     {
@@ -357,6 +373,12 @@ internal sealed class PhotonBridge : MonoBehaviour, IOnEventCallback
                 case RemoveEvent when data.Length == 2:
 
                     Plugin.Boards.ReceiveRemove((int)data[0], sender);
+
+                    break;
+
+                case ResetBoardEvent when data.Length == 2:
+
+                    Plugin.Boards.ReceiveReset((int)data[0], sender);
 
                     break;
 

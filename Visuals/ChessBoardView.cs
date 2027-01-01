@@ -40,6 +40,8 @@ internal sealed class ChessBoardView : MonoBehaviour
 
     internal Transform CpuButton = null!;
 
+    internal Transform ResetButton = null!;
+
     internal Transform WhiteClockButton = null!;
 
     internal Transform BlackClockButton = null!;
@@ -160,7 +162,7 @@ internal sealed class ChessBoardView : MonoBehaviour
 
         cpu.transform.SetParent(transform, false);
 
-        cpu.transform.localPosition = new Vector3(0.33f, 0.025f, -0.50f);
+        cpu.transform.localPosition = new Vector3(0.45f, 0.025f, -0.50f);
 
         cpu.transform.localScale = new Vector3(0.105f, 0.025f, 0.105f);
 
@@ -169,6 +171,22 @@ internal sealed class ChessBoardView : MonoBehaviour
         CpuButton = cpu.transform;
 
         _cpuIcon = CreateButtonIcon(cpu.transform, "CPU", "GorillaChess_CpuIcon");
+
+        var reset = GameObject.CreatePrimitive(PrimitiveType.Cube);
+
+        reset.name = "GorillaChess_ResetButton";
+
+        reset.transform.SetParent(transform, false);
+
+        reset.transform.localPosition = new Vector3(0.33f, 0.025f, -0.50f);
+
+        reset.transform.localScale = new Vector3(0.105f, 0.025f, 0.105f);
+
+        reset.GetComponent<Renderer>().material = _buttonBrown;
+
+        ResetButton = reset.transform;
+
+        CreateButtonIcon(reset.transform, "RESET", "GorillaChess_ResetIcon");
 
         BuildClockModel();
 
@@ -709,6 +727,52 @@ internal sealed class ChessBoardView : MonoBehaviour
         }
 
         foreach (int id in remove) { if (_pieces.TryGetValue(id, out var victim)) Destroy(victim.gameObject); _pieces.Remove(id); }
+
+    }
+
+
+
+    internal void ResetBoard()
+
+    {
+
+        if (OwnerActor != PhotonBridge.LocalActor) return;
+
+        ResetBoardState();
+
+        PhotonBridge.SendReset(BoardId, OwnerActor);
+
+        SendClockState();
+
+    }
+
+
+
+    internal void ResetBoardRemote() => ResetBoardState();
+
+
+
+    private void ResetBoardState()
+
+    {
+
+        if (PromotionPanel != null) Destroy(PromotionPanel.gameObject);
+
+        PromotionPanel = null;
+
+        PromotionPawn = null;
+
+        foreach (ChessPieceView piece in _pieces.Values) Destroy(piece.gameObject);
+
+        _pieces.Clear();
+
+        Match.Reset();
+
+        ClearLegalMoveHints();
+
+        BuildPieces();
+
+        _checkmateKingFallPlayed = false;
 
     }
 
@@ -1474,9 +1538,9 @@ internal sealed class ChessBoardView : MonoBehaviour
 
         label.text = glyph;
 
-        label.fontSize = 28;
+        label.fontSize = 30;
 
-        label.characterSize = 0.0048f;
+        label.characterSize = 0.0052f;
 
         label.anchor = TextAnchor.MiddleCenter;
 

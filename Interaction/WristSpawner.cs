@@ -380,6 +380,8 @@ internal sealed class WristSpawner : MonoBehaviour
 
                 bool timerTouch = TouchButton(board, "TIMER", board.TimerButton, leftTip) | TouchButton(board, "TIMER", board.TimerButton, rightTip);
 
+                bool resetTouch = TouchButton(board, "RESET", board.ResetButton, leftTip) | TouchButton(board, "RESET", board.ResetButton, rightTip);
+
                 bool whiteClockTouch = TouchButton(board, "WHITE_CLOCK", board.WhiteClockButton, leftTip) |
 
                     TouchButton(board, "WHITE_CLOCK", board.WhiteClockButton, rightTip);
@@ -394,7 +396,15 @@ internal sealed class WristSpawner : MonoBehaviour
 
                 bool rightNearCpu = TriggerButton(board, "CPU_R", board.CpuButton, XRNode.RightHand, rTrigger);
 
+                bool leftNearReset = TriggerButton(board, "RESET_L", board.ResetButton, XRNode.LeftHand, lTrigger);
+
+                bool rightNearReset = TriggerButton(board, "RESET_R", board.ResetButton, XRNode.RightHand, rTrigger);
+
                 if (cpuTouch || leftNearCpu || rightNearCpu) { board.ToggleCpu(); break; }
+
+                if (resetTouch || leftNearReset || rightNearReset)
+
+                { if (isOwner) board.ResetBoard(); break; }
 
                 bool whitePadLeft = TriggerButton(board, "WHITE_CLOCK_L", board.WhiteClockButton, XRNode.LeftHand, lTrigger);
 
