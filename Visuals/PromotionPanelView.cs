@@ -42,15 +42,13 @@ internal sealed class PromotionPanelView : MonoBehaviour
 
             go.transform.SetParent(transform,false);
 
-            go.transform.localPosition=new Vector3((i-1.5f)*0.085f,0,0);
+            go.transform.localPosition=new Vector3((i-1.5f)*0.115f,0,0);
 
             go.transform.localScale=new Vector3(0.07f,0.055f,0.07f);
 
-            BoxCollider collider=go.GetComponent<BoxCollider>();
+            Collider? collider=go.GetComponent<Collider>();
 
-            collider.center=Vector3.zero;
-
-            collider.size=Vector3.one;
+            if(collider!=null) Destroy(collider);
 
             var mat=new Material(FindCompatibleShader());
 
@@ -62,7 +60,7 @@ internal sealed class PromotionPanelView : MonoBehaviour
 
             label.transform.SetParent(transform,false);
 
-            label.transform.localPosition=new Vector3((i-1.5f)*0.085f,0.056f,0);
+            label.transform.localPosition=new Vector3((i-1.5f)*0.115f,0.056f,0);
 
             label.transform.localRotation=Quaternion.FromToRotation(Vector3.back, Vector3.up);
 
@@ -104,11 +102,9 @@ internal sealed class PromotionPanelView : MonoBehaviour
 
         {
 
-            Collider? collider = _buttons[i].GetComponent<Collider>();
+            Vector3 local = _buttons[i].InverseTransformPoint(handPosition);
 
-            Vector3 closest = collider != null ? collider.ClosestPoint(handPosition) : _buttons[i].position;
-
-            if(Vector3.Distance(handPosition, closest) <= 0.012f)
+            if(Mathf.Abs(local.x) <= 0.62f && Mathf.Abs(local.y) <= 0.62f && Mathf.Abs(local.z) <= 0.62f)
 
             { pieceCode=Codes[i]; return true; }
 

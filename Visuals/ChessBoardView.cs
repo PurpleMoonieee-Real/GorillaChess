@@ -258,139 +258,139 @@ internal sealed class ChessBoardView : MonoBehaviour
 
         root.transform.localPosition = SquareLocal(file, rank);
 
-        Material mat = Mat(white ? new Color(0.93f, 0.91f, 0.86f) : new Color(0.12f, 0.10f, 0.14f));
-
-        Material trim = Mat(white ? new Color(0.70f, 0.48f, 0.18f) : new Color(0.48f, 0.50f, 0.56f));
-
-        AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.008f, 0f), new Vector3(0.052f, 0.008f, 0.052f), mat);
-
-        AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.020f, 0f), new Vector3(0.046f, 0.004f, 0.046f), trim);
-
-        AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.030f, 0f), new Vector3(0.038f, 0.008f, 0.038f), mat);
-
-
-
-        if (pawn)
-
-        {
-
-            AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.051f, 0f), new Vector3(0.019f, 0.022f, 0.019f), mat);
-
-            AddPiecePart(root.transform, PrimitiveType.Sphere, new Vector3(0f, 0.083f, 0f), new Vector3(0.032f, 0.032f, 0.032f), mat);
-
-        }
-
-        else
-
-        {
-
-            switch (kind)
-
-            {
-
-                case 0:
-
-
-
-                    AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.052f, 0f), new Vector3(0.028f, 0.024f, 0.028f), mat);
-
-                    AddPiecePart(root.transform, PrimitiveType.Cube, new Vector3(0f, 0.084f, 0f), new Vector3(0.054f, 0.016f, 0.054f), mat);
-
-                    AddPiecePart(root.transform, PrimitiveType.Cube, new Vector3(0f, 0.095f, 0f), new Vector3(0.058f, 0.006f, 0.058f), trim);
-
-                    for (int x = -1; x <= 1; x++)
-
-                        for (int z = -1; z <= 1; z++)
-
-                            if (Math.Abs(x) == 1 || Math.Abs(z) == 1)
-
-                                AddPiecePart(root.transform, PrimitiveType.Cube, new Vector3(x * 0.020f, 0.104f, z * 0.020f), new Vector3(0.014f, 0.014f, 0.014f), mat);
-
-                    break;
-
-                case 1:
-
-
-
-                    AddPiecePart(root.transform, PrimitiveType.Capsule, new Vector3(0f, 0.060f, -0.002f), new Vector3(0.023f, 0.030f, 0.024f), mat, Quaternion.Euler(0f, 0f, -20f));
-
-                    AddPiecePart(root.transform, PrimitiveType.Capsule, new Vector3(0f, 0.090f, 0.004f), new Vector3(0.022f, 0.034f, 0.021f), mat, Quaternion.Euler(0f, 0f, -24f));
-
-                    AddPiecePart(root.transform, PrimitiveType.Sphere, new Vector3(0f, 0.110f, 0.024f), new Vector3(0.028f, 0.021f, 0.032f), mat);
-
-                    AddPiecePart(root.transform, PrimitiveType.Cube, new Vector3(-0.012f, 0.127f, 0.010f), new Vector3(0.008f, 0.020f, 0.009f), mat, Quaternion.Euler(0f, 0f, -16f));
-
-                    AddPiecePart(root.transform, PrimitiveType.Cube, new Vector3(0.012f, 0.127f, 0.010f), new Vector3(0.008f, 0.020f, 0.009f), mat, Quaternion.Euler(0f, 0f, 16f));
-
-                    AddPiecePart(root.transform, PrimitiveType.Sphere, new Vector3(0f, 0.069f, -0.020f), new Vector3(0.030f, 0.022f, 0.020f), trim);
-
-                    break;
-
-                case 2:
-
-                    AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.052f, 0f), new Vector3(0.025f, 0.020f, 0.025f), mat);
-
-                    AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.075f, 0f), new Vector3(0.032f, 0.005f, 0.032f), trim);
-
-                    AddPiecePart(root.transform, PrimitiveType.Sphere, new Vector3(0f, 0.101f, 0f), new Vector3(0.048f, 0.040f, 0.048f), mat);
-
-                    AddPiecePart(root.transform, PrimitiveType.Cube, new Vector3(0f, 0.101f, -0.037f), new Vector3(0.030f, 0.006f, 0.004f), trim, Quaternion.Euler(0f, 0f, 35f));
-
-                    AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.124f, 0f), new Vector3(0.013f, 0.006f, 0.013f), trim);
-
-                    break;
-
-                case 3:
-
-
-
-                    AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.058f, 0f), new Vector3(0.027f, 0.026f, 0.027f), mat);
-
-                    AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.091f, 0f), new Vector3(0.022f, 0.014f, 0.022f), trim);
-
-                    AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.117f, 0f), new Vector3(0.068f, 0.010f, 0.068f), trim);
-
-                    AddPiecePart(root.transform, PrimitiveType.Sphere, new Vector3(0f, 0.128f, 0f), new Vector3(0.014f, 0.014f, 0.014f), mat);
-
-                    for (int i = 0; i < 8; i++)
-
-                    {
-
-                        float angle = i * Mathf.PI * 2f / 8f;
-
-                        AddPiecePart(root.transform, PrimitiveType.Sphere, new Vector3(Mathf.Cos(angle) * 0.030f, 0.128f, Mathf.Sin(angle) * 0.030f), Vector3.one * 0.012f, trim);
-
-                    }
-
-                    break;
-
-                case 4:
-
-
-
-                    AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.058f, 0f), new Vector3(0.029f, 0.028f, 0.029f), mat);
-
-                    AddPiecePart(root.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.098f, 0f), new Vector3(0.016f, 0.018f, 0.016f), trim);
-
-                    AddPiecePart(root.transform, PrimitiveType.Sphere, new Vector3(0f, 0.122f, 0f), new Vector3(0.020f, 0.020f, 0.020f), mat);
-
-                    AddPiecePart(root.transform, PrimitiveType.Cube, new Vector3(0f, 0.145f, 0f), new Vector3(0.010f, 0.034f, 0.010f), trim);
-
-                    AddPiecePart(root.transform, PrimitiveType.Cube, new Vector3(0f, 0.148f, 0f), new Vector3(0.034f, 0.010f, 0.010f), trim);
-
-                    break;
-
-            }
-
-        }
-
-
-
         var piece = root.AddComponent<ChessPieceView>();
 
         piece.Initialize(this, pieceId, white);
 
+        BuildPieceModel(root.transform, white, piece.PieceCode);
+
         _pieces[pieceId] = piece;
+
+    }
+
+
+
+    private void BuildPieceModel(Transform root, bool white, int pieceCode)
+
+    {
+
+        var oldParts = new List<GameObject>();
+
+        for (int i = 0; i < root.childCount; i++) oldParts.Add(root.GetChild(i).gameObject);
+
+        foreach (GameObject oldPart in oldParts) Destroy(oldPart);
+
+        Material mat = Mat(white ? new Color(0.93f, 0.91f, 0.86f) : new Color(0.12f, 0.10f, 0.14f));
+
+        Material trim = Mat(white ? new Color(0.70f, 0.48f, 0.18f) : new Color(0.48f, 0.50f, 0.56f));
+
+        AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.008f, 0f), new Vector3(0.052f, 0.008f, 0.052f), mat);
+
+        AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.020f, 0f), new Vector3(0.046f, 0.004f, 0.046f), trim);
+
+        AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.030f, 0f), new Vector3(0.038f, 0.008f, 0.038f), mat);
+
+        if (pieceCode == 1)
+
+        {
+
+            AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.051f, 0f), new Vector3(0.019f, 0.022f, 0.019f), mat);
+
+            AddPiecePart(root, PrimitiveType.Sphere, new Vector3(0f, 0.083f, 0f), new Vector3(0.032f, 0.032f, 0.032f), mat);
+
+            return;
+
+        }
+
+        switch (pieceCode)
+
+        {
+
+            case 4:
+
+                AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.052f, 0f), new Vector3(0.028f, 0.024f, 0.028f), mat);
+
+                AddPiecePart(root, PrimitiveType.Cube, new Vector3(0f, 0.084f, 0f), new Vector3(0.054f, 0.016f, 0.054f), mat);
+
+                AddPiecePart(root, PrimitiveType.Cube, new Vector3(0f, 0.095f, 0f), new Vector3(0.058f, 0.006f, 0.058f), trim);
+
+                for (int x = -1; x <= 1; x++)
+
+                    for (int z = -1; z <= 1; z++)
+
+                        if (Math.Abs(x) == 1 || Math.Abs(z) == 1)
+
+                            AddPiecePart(root, PrimitiveType.Cube, new Vector3(x * 0.020f, 0.104f, z * 0.020f), new Vector3(0.014f, 0.014f, 0.014f), mat);
+
+                break;
+
+            case 2:
+
+                AddPiecePart(root, PrimitiveType.Capsule, new Vector3(0f, 0.060f, -0.002f), new Vector3(0.023f, 0.030f, 0.024f), mat, Quaternion.Euler(0f, 0f, -20f));
+
+                AddPiecePart(root, PrimitiveType.Capsule, new Vector3(0f, 0.090f, 0.004f), new Vector3(0.022f, 0.034f, 0.021f), mat, Quaternion.Euler(0f, 0f, -24f));
+
+                AddPiecePart(root, PrimitiveType.Sphere, new Vector3(0f, 0.110f, 0.024f), new Vector3(0.028f, 0.021f, 0.032f), mat);
+
+                AddPiecePart(root, PrimitiveType.Cube, new Vector3(-0.012f, 0.127f, 0.010f), new Vector3(0.008f, 0.020f, 0.009f), mat, Quaternion.Euler(0f, 0f, -16f));
+
+                AddPiecePart(root, PrimitiveType.Cube, new Vector3(0.012f, 0.127f, 0.010f), new Vector3(0.008f, 0.020f, 0.009f), mat, Quaternion.Euler(0f, 0f, 16f));
+
+                AddPiecePart(root, PrimitiveType.Sphere, new Vector3(0f, 0.069f, -0.020f), new Vector3(0.030f, 0.022f, 0.020f), trim);
+
+                break;
+
+            case 3:
+
+                AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.052f, 0f), new Vector3(0.025f, 0.020f, 0.025f), mat);
+
+                AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.075f, 0f), new Vector3(0.032f, 0.005f, 0.032f), trim);
+
+                AddPiecePart(root, PrimitiveType.Sphere, new Vector3(0f, 0.101f, 0f), new Vector3(0.048f, 0.040f, 0.048f), mat);
+
+                AddPiecePart(root, PrimitiveType.Cube, new Vector3(0f, 0.101f, -0.037f), new Vector3(0.030f, 0.006f, 0.004f), trim, Quaternion.Euler(0f, 0f, 35f));
+
+                AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.124f, 0f), new Vector3(0.013f, 0.006f, 0.013f), trim);
+
+                break;
+
+            case 5:
+
+                AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.058f, 0f), new Vector3(0.027f, 0.026f, 0.027f), mat);
+
+                AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.091f, 0f), new Vector3(0.022f, 0.014f, 0.022f), trim);
+
+                AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.117f, 0f), new Vector3(0.068f, 0.010f, 0.068f), trim);
+
+                AddPiecePart(root, PrimitiveType.Sphere, new Vector3(0f, 0.128f, 0f), new Vector3(0.014f, 0.014f, 0.014f), mat);
+
+                for (int i = 0; i < 8; i++)
+
+                {
+
+                    float angle = i * Mathf.PI * 2f / 8f;
+
+                    AddPiecePart(root, PrimitiveType.Sphere, new Vector3(Mathf.Cos(angle) * 0.030f, 0.128f, Mathf.Sin(angle) * 0.030f), Vector3.one * 0.012f, trim);
+
+                }
+
+                break;
+
+            case 6:
+
+                AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.058f, 0f), new Vector3(0.029f, 0.028f, 0.029f), mat);
+
+                AddPiecePart(root, PrimitiveType.Cylinder, new Vector3(0f, 0.098f, 0f), new Vector3(0.016f, 0.018f, 0.016f), trim);
+
+                AddPiecePart(root, PrimitiveType.Sphere, new Vector3(0f, 0.122f, 0f), new Vector3(0.020f, 0.020f, 0.020f), mat);
+
+                AddPiecePart(root, PrimitiveType.Cube, new Vector3(0f, 0.145f, 0f), new Vector3(0.010f, 0.034f, 0.010f), trim);
+
+                AddPiecePart(root, PrimitiveType.Cube, new Vector3(0f, 0.148f, 0f), new Vector3(0.034f, 0.010f, 0.010f), trim);
+
+                break;
+
+        }
 
     }
 
@@ -710,7 +710,17 @@ internal sealed class ChessBoardView : MonoBehaviour
 
                 claimed.Add(piece.CurrentSquare);
 
-                piece.PieceCode = Math.Abs(code);
+                int pieceCode = Math.Abs(code);
+
+                if (piece.PieceCode != pieceCode)
+
+                {
+
+                    piece.PieceCode = pieceCode;
+
+                    BuildPieceModel(piece.transform, piece.IsWhite, pieceCode);
+
+                }
 
                 piece.transform.localPosition = SquareLocal(piece.CurrentSquare % 8, piece.CurrentSquare / 8);
 
@@ -1396,7 +1406,15 @@ internal sealed class ChessBoardView : MonoBehaviour
 
         mover.CurrentSquare = to;
 
-        if (promotion != 0) mover.PieceCode = promotion;
+        if (promotion != 0)
+
+        {
+
+            mover.PieceCode = promotion;
+
+            BuildPieceModel(mover.transform, mover.IsWhite, promotion);
+
+        }
 
         mover.transform.localPosition = SquareLocal(to % 8, to / 8);
 
