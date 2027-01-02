@@ -6,6 +6,8 @@ using System.Linq;
 
 using UnityEngine;
 
+using GorillaChess.Chess;
+
 using GorillaChess.Engine;
 
 using GorillaChess.Gameplay;
@@ -41,6 +43,8 @@ internal sealed class ChessBoardView : MonoBehaviour
     internal Transform CpuButton = null!;
 
     internal Transform ResetButton = null!;
+
+    internal Transform SetupButton = null!;
 
     internal Transform WhiteClockButton = null!;
 
@@ -80,17 +84,39 @@ internal sealed class ChessBoardView : MonoBehaviour
 
     private TextMesh _cpuIcon = null!;
 
+    private TextMesh _setupIcon = null!;
+
+    private TextMesh _setupTurnIcon = null!;
+
+    internal Transform SetupTurnButton = null!;
+
+    private int _setupSideToMove = 1;
+
     internal bool CpuEnabled { get; private set; }
 
     private bool _cpuThinking;
 
     private bool _checkmateKingFallPlayed;
 
+    internal bool SetupMode { get; private set; }
+
+    private int _nextSetupPieceId = 1000;
+
     private readonly Dictionary<int, ChessPieceView> _pieces = new();
+
+    private readonly List<ChessPieceView> _setupPalettePieces = new();
+
+    private readonly List<GameObject> _setupPaletteDecorations = new();
 
     private readonly List<GameObject> _legalMoveHints = new();
 
     internal IEnumerable<ChessPieceView> Pieces => _pieces.Values;
+
+    internal IEnumerable<ChessPieceView> GrabbablePieces => SetupMode
+
+        ? _pieces.Values.Concat(_setupPalettePieces)
+
+        : _pieces.Values;
 
 
 
@@ -186,6 +212,42 @@ internal sealed class ChessBoardView : MonoBehaviour
 
         _cpuIcon = CreateButtonIcon(cpu.transform, "CPU", "GorillaChess_CpuIcon");
 
+        var setup = GameObject.CreatePrimitive(PrimitiveType.Cube);
+
+        setup.name = "GorillaChess_SetupButton";
+
+        setup.transform.SetParent(transform, false);
+
+        setup.transform.localPosition = new Vector3(0.57f, 0.025f, -0.50f);
+
+        setup.transform.localScale = new Vector3(0.105f, 0.025f, 0.105f);
+
+        FitButtonCollider(setup);
+
+        setup.GetComponent<Renderer>().material = _buttonBrown;
+
+        SetupButton = setup.transform;
+
+        _setupIcon = CreateButtonIcon(setup.transform, "SETUP", "GorillaChess_SetupIcon");
+
+        var setupTurn = GameObject.CreatePrimitive(PrimitiveType.Cube);
+
+        setupTurn.name = "GorillaChess_SetupTurnButton";
+
+        setupTurn.transform.SetParent(transform, false);
+
+        setupTurn.transform.localPosition = new Vector3(0.69f, 0.025f, -0.50f);
+
+        setupTurn.transform.localScale = new Vector3(0.105f, 0.025f, 0.105f);
+
+        FitButtonCollider(setupTurn);
+
+        setupTurn.GetComponent<Renderer>().material = _buttonBrown;
+
+        SetupTurnButton = setupTurn.transform;
+
+        _setupTurnIcon = CreateButtonIcon(setupTurn.transform, "TURN", "GorillaChess_SetupTurnIcon");
+
         var reset = GameObject.CreatePrimitive(PrimitiveType.Cube);
 
         reset.name = "GorillaChess_ResetButton";
@@ -246,25 +308,497 @@ internal sealed class ChessBoardView : MonoBehaviour
 
 
 
+    internal void ToggleSetupMode()
+
+    {
+
+        if (OwnerActor != PhotonBridge.LocalActor) return;
+
+        if (!SetupMode)
+
+        {
+
+            SetupMode = true;
+
+            _setupSideToMove = Match.Turn;
+
+            SetLocked(true);
+
+            Plugin.Boards.SendLock(this);
+
+            Match.SetClockEnabled(false);
+
+            BuildSetupPalette();
+
+            if (_setupIcon != null) _setupIcon.text = "START";
+
+            if (_setupTurnIcon != null) _setupTurnIcon.text = _setupSideToMove == 1 ? "WHITE" : "BLACK";
+
+            string fen = BuildSetupFen();
+
+            PhotonBridge.SendSetupMode(BoardId, OwnerActor, true, fen);
+
+            SendClockState();
+
+            Plugin.Log.LogInfo("Setup mode enabled for board " + BoardId + ". Drag pieces from the side tray; drop pieces off the board to remove them.");
+
+            return;
+
+        }
+
+        if (!ValidateSetupPosition(out string reason))
+
+        {
+
+            if (_setupIcon != null) _setupIcon.text = "START";
+
+            Plugin.Log.LogWarning("Board " + BoardId + " setup cannot start: " + reason);
+
+            return;
+
+        }
+
+        string finalFen = BuildSetupFen();
+
+        SetupMode = false;
+
+        ClearSetupPalette();
+
+        Match.ApplyRemoteFen(finalFen);
+
+        RebuildPiecesFromPosition();
+
+        Match.SetClockDuration(Match.Clock.InitialSeconds);
+
+        if (_setupIcon != null) _setupIcon.text = "SETUP";
+
+        if (_setupTurnIcon != null) _setupTurnIcon.text = "TURN";
+
+        PhotonBridge.SendSetupMode(BoardId, OwnerActor, false, finalFen);
+
+        SendClockState();
+
+        if (CpuEnabled && Match.Turn == -1 && (!Match.Clock.Enabled || Match.Clock.ActiveColor == -1))
+
+            StartCoroutine(PlayCpuMoveRoutine());
+
+        Plugin.Log.LogInfo("Board " + BoardId + " started from the custom setup position.");
+
+    }
+
+
+
+    internal void ToggleSetupTurn()
+
+    {
+
+        if (!SetupMode || OwnerActor != PhotonBridge.LocalActor) return;
+
+        _setupSideToMove = -_setupSideToMove;
+
+        if (_setupTurnIcon != null) _setupTurnIcon.text = _setupSideToMove == 1 ? "WHITE" : "BLACK";
+
+        SyncSetupPosition();
+
+    }
+
+
+
+    internal void SetSetupModeRemote(bool enabled, string fen)
+
+    {
+
+        SetupMode = enabled;
+
+        _setupSideToMove = fen.Contains(" b ") ? -1 : 1;
+
+        if (enabled)
+
+        {
+
+            SetLocked(true);
+
+            if (_setupIcon != null) _setupIcon.text = "SETUP";
+
+            if (_setupTurnIcon != null) _setupTurnIcon.text = _setupSideToMove == 1 ? "WHITE" : "BLACK";
+
+            BuildSetupPalette();
+
+        }
+
+        else
+
+        {
+
+            ClearSetupPalette();
+
+            if (_setupIcon != null) _setupIcon.text = "SETUP";
+
+            if (_setupTurnIcon != null) _setupTurnIcon.text = "TURN";
+
+        }
+
+        Match.ApplyRemoteFen(fen);
+
+        RebuildPiecesFromPosition();
+
+    }
+
+
+
+    private void BuildSetupPalette()
+
+    {
+
+        ClearSetupPalette();
+
+        GameObject tray = GameObject.CreatePrimitive(PrimitiveType.Cube);
+
+        tray.name = "GorillaChess_SetupTray";
+
+        tray.transform.SetParent(transform, false);
+
+        tray.transform.localPosition = new Vector3(0.76f, -0.012f, 0f);
+
+        tray.transform.localScale = new Vector3(0.38f, 0.022f, 0.78f);
+
+        Collider? trayCollider = tray.GetComponent<Collider>();
+
+        if (trayCollider != null) Destroy(trayCollider);
+
+        tray.GetComponent<Renderer>().material = Mat(new Color(0.12f, 0.09f, 0.07f));
+
+        _setupPaletteDecorations.Add(tray);
+
+        int[] codes = { 6, 5, 4, 3, 2, 1 };
+
+        for (int side = 0; side < 2; side++)
+
+        {
+
+            bool white = side == 0;
+
+            float x = white ? 0.66f : 0.84f;
+
+            for (int index = 0; index < codes.Length; index++)
+
+            {
+
+                float z = (index - 2.5f) * 0.12f;
+
+                Vector3 palettePosition = new Vector3(x, -0.005f, z);
+
+                int paletteId = -1000 - side * 10 - index;
+
+                ChessPieceView source = CreatePieceView(paletteId, -1, white, codes[index], palettePosition, true);
+
+                source.SetupPalettePosition = palettePosition;
+
+                _setupPalettePieces.Add(source);
+
+            }
+
+        }
+
+        CreateSetupPaletteLabel("WHITE", new Vector3(0.66f, 0.002f, -0.39f));
+
+        CreateSetupPaletteLabel("BLACK", new Vector3(0.84f, 0.002f, -0.39f));
+
+    }
+
+
+
+    private void CreateSetupPaletteLabel(string text, Vector3 position)
+
+    {
+
+        var labelObject = new GameObject("GorillaChess_SetupPaletteLabel");
+
+        labelObject.transform.SetParent(transform, false);
+
+        labelObject.transform.localPosition = position;
+
+        labelObject.transform.localRotation = Quaternion.FromToRotation(Vector3.back, Vector3.up);
+
+        var label = labelObject.AddComponent<TextMesh>();
+
+        label.text = text;
+
+        label.fontSize = 28;
+
+        label.characterSize = 0.0045f;
+
+        label.anchor = TextAnchor.MiddleCenter;
+
+        label.alignment = TextAlignment.Center;
+
+        label.color = new Color(0.95f, 0.84f, 0.62f);
+
+        _setupPaletteDecorations.Add(labelObject);
+
+    }
+
+
+
+    private void ClearSetupPalette()
+
+    {
+
+        foreach (ChessPieceView piece in _setupPalettePieces) if (piece != null) Destroy(piece.gameObject);
+
+        _setupPalettePieces.Clear();
+
+        foreach (GameObject decoration in _setupPaletteDecorations) if (decoration != null) Destroy(decoration);
+
+        _setupPaletteDecorations.Clear();
+
+    }
+
+
+
+    internal bool PlaceSetupPieceFromPalette(ChessPieceView source, int square)
+
+    {
+
+        if (!SetupMode || OwnerActor != PhotonBridge.LocalActor || !source.IsSetupPalettePiece) return false;
+
+        if ((uint)square >= 64 || _pieces.Values.Any(piece => piece.CurrentSquare == square)) return false;
+
+        int pieceId = _nextSetupPieceId++;
+
+        ChessPieceView piece = CreatePieceView(pieceId, square, source.IsWhite, source.PieceCode,
+
+            SquareLocal(square % 8, square / 8), false);
+
+        _pieces[pieceId] = piece;
+
+        SyncSetupPosition();
+
+        return true;
+
+    }
+
+
+
+    internal bool RemoveSetupPiece(ChessPieceView piece)
+
+    {
+
+        if (!SetupMode || OwnerActor != PhotonBridge.LocalActor || piece.IsSetupPalettePiece ||
+
+            !_pieces.Remove(piece.PieceId)) return false;
+
+        Destroy(piece.gameObject);
+
+        SyncSetupPosition();
+
+        return true;
+
+    }
+
+
+
+    private bool PlaceSetupPiece(ChessPieceView piece, int square)
+
+    {
+
+        if (!SetupMode || OwnerActor != PhotonBridge.LocalActor || piece.IsSetupPalettePiece ||
+
+            (uint)square >= 64 || _pieces.Values.Any(other => other != piece && other.CurrentSquare == square))
+
+            return false;
+
+        piece.CurrentSquare = square;
+
+        piece.transform.localPosition = SquareLocal(square % 8, square / 8);
+
+        piece.transform.localRotation = Quaternion.identity;
+
+        SyncSetupPosition();
+
+        return true;
+
+    }
+
+
+
+    private void SyncSetupPosition()
+
+    {
+
+        string fen = BuildSetupFen();
+
+        Match.ApplyRemoteFen(fen);
+
+        PhotonBridge.SendMove(BoardId, OwnerActor, fen);
+
+    }
+
+
+
+    private string BuildSetupFen()
+
+    {
+
+        var squares = new int[64];
+
+        foreach (ChessPieceView piece in _pieces.Values)
+
+            if ((uint)piece.CurrentSquare < 64) squares[piece.CurrentSquare] = piece.IsWhite ? piece.PieceCode : -piece.PieceCode;
+
+        string[] rows = new string[8];
+
+        for (int rank = 7; rank >= 0; rank--)
+
+        {
+
+            var row = new System.Text.StringBuilder();
+
+            int empty = 0;
+
+            for (int file = 0; file < 8; file++)
+
+            {
+
+                int code = squares[rank * 8 + file];
+
+                if (code == 0) { empty++; continue; }
+
+                if (empty > 0) { row.Append(empty); empty = 0; }
+
+                char letter = Math.Abs(code) switch
+
+                {
+
+                    1 => 'p', 2 => 'n', 3 => 'b', 4 => 'r', 5 => 'q', 6 => 'k', _ => '?'
+
+                };
+
+                row.Append(code > 0 ? char.ToUpperInvariant(letter) : letter);
+
+            }
+
+            if (empty > 0) row.Append(empty);
+
+            rows[7 - rank] = row.ToString();
+
+        }
+
+        return string.Join("/", rows) + (_setupSideToMove == 1 ? " w " : " b ") + "- - 0 1";
+
+    }
+
+
+
+    private bool ValidateSetupPosition(out string reason)
+
+    {
+
+        int whiteKings = _pieces.Values.Count(piece => piece.IsWhite && piece.PieceCode == 6);
+
+        int blackKings = _pieces.Values.Count(piece => !piece.IsWhite && piece.PieceCode == 6);
+
+        if (whiteKings != 1 || blackKings != 1)
+
+        { reason = "place exactly one White king and one Black king"; return false; }
+
+        if (_pieces.Values.Any(piece => piece.PieceCode == 1 &&
+
+            (piece.CurrentSquare / 8 == 0 || piece.CurrentSquare / 8 == 7)))
+
+        { reason = "pawns cannot start on the first or eighth rank"; return false; }
+
+        ChessPosition position = ChessPosition.FromFen(BuildSetupFen());
+
+        if (position.IsInCheck(1) && position.IsInCheck(-1))
+
+        { reason = "both kings cannot be in check at once"; return false; }
+
+        reason = string.Empty;
+
+        return true;
+
+    }
+
+
+
+    private void RebuildPiecesFromPosition()
+
+    {
+
+        foreach (ChessPieceView piece in _pieces.Values) if (piece != null) Destroy(piece.gameObject);
+
+        _pieces.Clear();
+
+        for (int square = 0; square < 64; square++)
+
+        {
+
+            int code = Match.Position.At(square);
+
+            if (code == 0) continue;
+
+            ChessPieceView piece = CreatePieceView(square, square, code > 0, Math.Abs(code),
+
+                SquareLocal(square % 8, square / 8), false);
+
+            _pieces[square] = piece;
+
+        }
+
+        _nextSetupPieceId = 1000;
+
+    }
+
+
+
     private void MakePiece(int file, int rank, bool white, bool pawn, int kind = 0)
 
     {
 
         int pieceId = rank * 8 + file;
 
-        var root = new GameObject($"Piece_{file}_{rank}");
+        int pieceCode = rank == 1 || rank == 6 ? 1 : new[] { 4, 2, 3, 5, 6, 3, 2, 4 }[file];
+
+        ChessPieceView piece = CreatePieceView(pieceId, pieceId, white, pieceCode, SquareLocal(file, rank), false);
+
+        _pieces[pieceId] = piece;
+
+    }
+
+
+
+    private ChessPieceView CreatePieceView(int pieceId, int square, bool white, int pieceCode,
+
+        Vector3 localPosition, bool paletteSource)
+
+    {
+
+        var root = new GameObject(paletteSource ? "SetupPalettePiece" : "Piece_" + pieceId);
 
         root.transform.SetParent(transform, false);
 
-        root.transform.localPosition = SquareLocal(file, rank);
+        root.transform.localPosition = localPosition;
 
         var piece = root.AddComponent<ChessPieceView>();
 
-        piece.Initialize(this, pieceId, white);
+        piece.Board = this;
 
-        BuildPieceModel(root.transform, white, piece.PieceCode);
+        piece.BoardId = BoardId;
 
-        _pieces[pieceId] = piece;
+        piece.PieceId = pieceId;
+
+        piece.CurrentSquare = square;
+
+        piece.IsWhite = white;
+
+        piece.PieceCode = pieceCode;
+
+        piece.IsSetupPalettePiece = paletteSource;
+
+        BuildPieceModel(root.transform, white, pieceCode);
+
+        return piece;
 
     }
 
@@ -628,7 +1162,7 @@ internal sealed class ChessBoardView : MonoBehaviour
 
     {
 
-        if (!_pieces.TryGetValue(pieceId, out var piece)) return;
+        if (SetupMode || !_pieces.TryGetValue(pieceId, out var piece)) return;
 
         if (held)
 
@@ -687,6 +1221,24 @@ internal sealed class ChessBoardView : MonoBehaviour
     internal void ApplyRemoteFen(string fen)
 
     {
+
+        if (SetupMode)
+
+        {
+
+            string[] fields = fen.Split(' ');
+
+            if (fields.Length > 1) _setupSideToMove = fields[1] == "b" ? -1 : 1;
+
+            if (_setupTurnIcon != null) _setupTurnIcon.text = _setupSideToMove == 1 ? "WHITE" : "BLACK";
+
+            Match.ApplyRemoteFen(fen);
+
+            RebuildPiecesFromPosition();
+
+            return;
+
+        }
 
         Match.ApplyRemoteFen(fen);
 
@@ -781,6 +1333,16 @@ internal sealed class ChessBoardView : MonoBehaviour
     private void ResetBoardState()
 
     {
+
+        SetupMode = false;
+
+        _setupSideToMove = 1;
+
+        ClearSetupPalette();
+
+        if (_setupIcon != null) _setupIcon.text = "SETUP";
+
+        if (_setupTurnIcon != null) _setupTurnIcon.text = "TURN";
 
         if (PromotionPanel != null) Destroy(PromotionPanel.gameObject);
 
@@ -998,7 +1560,7 @@ internal sealed class ChessBoardView : MonoBehaviour
 
     {
 
-        if (OwnerActor != PhotonBridge.LocalActor) return;
+        if (OwnerActor != PhotonBridge.LocalActor || SetupMode) return;
 
         if (BlackActor != -1)
 
@@ -1054,7 +1616,7 @@ internal sealed class ChessBoardView : MonoBehaviour
 
     {
 
-        if (_cpuThinking || !CpuEnabled || OwnerActor != PhotonBridge.LocalActor || Match.Turn != -1)
+        if (_cpuThinking || SetupMode || !CpuEnabled || OwnerActor != PhotonBridge.LocalActor || Match.Turn != -1)
 
             yield break;
 
@@ -1114,7 +1676,7 @@ internal sealed class ChessBoardView : MonoBehaviour
 
             });
 
-            if (!finished || string.IsNullOrEmpty(bestMove) || bestMove == "0000" || !CpuEnabled)
+            if (!finished || string.IsNullOrEmpty(bestMove) || bestMove == "0000" || !CpuEnabled || SetupMode)
 
             { Plugin.Log.LogWarning("CPU move stopped: search returned no usable move or CPU mode was disabled."); yield break; }
 
@@ -1193,6 +1755,8 @@ internal sealed class ChessBoardView : MonoBehaviour
         if (!Locked) return false;
 
         if (piece.HeldByActor != PhotonBridge.LocalActor) return false;
+
+        if (SetupMode) return PlaceSetupPiece(piece, toSquare);
 
         int actor = PhotonBridge.LocalActor;
 
@@ -1457,6 +2021,16 @@ internal sealed class ChessBoardView : MonoBehaviour
     {
 
         if (!Match.Position.IsCheckmate)
+
+        {
+
+            _checkmateKingFallPlayed = false;
+
+            return;
+
+        }
+
+        if (SetupMode)
 
         {
 

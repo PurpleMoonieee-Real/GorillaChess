@@ -22,6 +22,10 @@ internal sealed class ChessPieceView : MonoBehaviour
 
     internal bool IsWhite;
 
+    internal bool IsSetupPalettePiece;
+
+    internal Vector3 SetupPalettePosition;
+
     internal int HeldByActor = -1;
 
     internal ChessBoardView Board = null!;

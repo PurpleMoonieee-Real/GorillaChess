@@ -374,6 +374,12 @@ internal sealed class WristSpawner : MonoBehaviour
 
                 bool resetTouch = TouchButton(board, "RESET", board.ResetButton, leftTip) | TouchButton(board, "RESET", board.ResetButton, rightTip);
 
+                bool setupTouch = TouchButton(board, "SETUP", board.SetupButton, leftTip) | TouchButton(board, "SETUP", board.SetupButton, rightTip);
+
+                bool setupTurnTouch = TouchButton(board, "SETUP_TURN", board.SetupTurnButton, leftTip) |
+
+                    TouchButton(board, "SETUP_TURN", board.SetupTurnButton, rightTip);
+
                 bool whiteClockTouch = TouchButton(board, "WHITE_CLOCK", board.WhiteClockButton, leftTip) |
 
                     TouchButton(board, "WHITE_CLOCK", board.WhiteClockButton, rightTip);
@@ -418,6 +424,14 @@ internal sealed class WristSpawner : MonoBehaviour
 
                 { if (isOwner) board.ResetBoard(); break; }
 
+                if (setupTurnTouch)
+
+                { if (isOwner) board.ToggleSetupTurn(); break; }
+
+                if (setupTouch)
+
+                { if (isOwner) board.ToggleSetupMode(); break; }
+
                 if (whiteClockTouch)
 
                 { board.PressClockSide(PhotonBridge.LocalActor, 1); break; }
@@ -430,7 +444,7 @@ internal sealed class WristSpawner : MonoBehaviour
 
                 if (lockTouch)
 
-                { if (isOwner) { board.SetLocked(!board.Locked); Plugin.Boards.SendLock(board); } break; }
+                { if (isOwner) { board.SetLocked(board.SetupMode || !board.Locked); Plugin.Boards.SendLock(board); } break; }
 
 
 
@@ -556,7 +570,7 @@ internal sealed class WristSpawner : MonoBehaviour
 
             foreach (var board in Plugin.Boards.All)
 
-                foreach (var piece in board.Pieces)
+                foreach (var piece in board.GrabbablePieces)
 
                 {
 
@@ -596,6 +610,38 @@ internal sealed class WristSpawner : MonoBehaviour
 
             bool onBoard = piece.Board.TryGetSquareOnBoard(piece.transform.position, out int destination);
 
+            if (piece.IsSetupPalettePiece)
+
+            {
+
+                if (onBoard) piece.Board.PlaceSetupPieceFromPalette(piece, destination);
+
+                piece.transform.localPosition = piece.SetupPalettePosition;
+
+                piece.transform.localRotation = Quaternion.identity;
+
+                piece.HeldByActor = -1;
+
+                _grabbedPiece = null;
+
+                return;
+
+            }
+
+            if (piece.Board.SetupMode && !onBoard && piece.Board.RemoveSetupPiece(piece))
+
+            {
+
+                piece.HeldByActor = -1;
+
+                piece.Board.ClearLegalMoveHints();
+
+                _grabbedPiece = null;
+
+                return;
+
+            }
+
             bool accepted = onBoard && piece.Board.TryPlacePiece(piece, destination);
 
             if (!accepted)
@@ -610,7 +656,7 @@ internal sealed class WristSpawner : MonoBehaviour
 
             piece.HeldByActor = -1;
 
-            Plugin.Boards.SendPiecePose(piece, false);
+            if (!piece.Board.SetupMode) Plugin.Boards.SendPiecePose(piece, false);
 
             piece.Board.ClearLegalMoveHints();
 
@@ -628,7 +674,7 @@ internal sealed class WristSpawner : MonoBehaviour
 
             piece.transform.SetPositionAndRotation(handPos + handRot * _grabOffset, handRot * _grabRotOffset);
 
-            if (Time.time - _lastPose > 0.05f)
+            if (!piece.Board.SetupMode && Time.time - _lastPose > 0.05f)
 
             {
 
@@ -658,7 +704,7 @@ internal sealed class WristSpawner : MonoBehaviour
 
         foreach (ChessBoardView board in Plugin.Boards.All)
 
-            foreach (ChessPieceView piece in board.Pieces)
+            foreach (ChessPieceView piece in board.GrabbablePieces)
 
                 if (CanGrabPiece(piece) &&
 
@@ -690,6 +736,8 @@ internal sealed class WristSpawner : MonoBehaviour
 
         if (!board.Locked) return false;
 
+        if (board.SetupMode) return PhotonBridge.LocalActor == board.OwnerActor;
+
         if (PhotonBridge.LocalActor == board.OwnerActor) return true;
 
         return !board.CpuEnabled &&
@@ -720,9 +768,15 @@ internal sealed class WristSpawner : MonoBehaviour
 
             ", side to move=" + (piece.Board.Match.Turn == 1 ? "White" : "Black") + ".");
 
-        piece.Board.ShowLegalMoveHints(piece.CurrentSquare);
+        if (!piece.Board.SetupMode && !piece.IsSetupPalettePiece)
 
-        Plugin.Boards.SendPiecePose(piece, true);
+        {
+
+            piece.Board.ShowLegalMoveHints(piece.CurrentSquare);
+
+            Plugin.Boards.SendPiecePose(piece, true);
+
+        }
 
     }
 
